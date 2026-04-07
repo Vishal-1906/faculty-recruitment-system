@@ -1,2 +1,13 @@
 node_modules
 .env
+dist
+frontend/dist
+backend/.env
+frontend/.env
+frontend/.env.local
+frontend/.env.production
+backend/uploads
+backend/log.txt
+backend/log_debug.txt
+*-dev.log
+*-dev.err.log

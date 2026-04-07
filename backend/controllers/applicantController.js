@@ -238,7 +238,7 @@ export const updateApplicantStatus = async (req, res) => {
     // Send Real-Time Notification via Socket.io/Database
     const io = req.app.get('socketio');
     if (status === 'Interview' || status === 'Rejected' || status === 'Shortlisted') {
-      await Notification.create({
+      const notification = await Notification.create({
         recipient: applicant.user._id,
         message: status === 'Interview' 
           ? `An interview has been scheduled for you on ${new Date(interviewDate).toLocaleDateString()} at ${interviewTime}.`
@@ -248,7 +248,7 @@ export const updateApplicantStatus = async (req, res) => {
         type: status === 'Interview' ? 'Interview' : 'Application'
       });
       // Emit socket event for real-time update
-      io.to(applicant.user._id.toString()).emit('new-notification');
+      io.to(applicant.user._id.toString()).emit('new-notification', notification);
     }
 
     // Mock Email Notification

@@ -1,5 +1,4 @@
 import Application from '../models/Application.js';
-import User from '../models/User.js';
 import JobRequirement from '../models/JobRequirement.js';
 import Notification from '../models/Notification.js';
 import Faculty from '../models/Faculty.js';
@@ -15,25 +14,19 @@ export const applyForJob = async (req, res) => {
       return res.status(404).json({ message: 'Job not found' });
     }
 
+    const applicantProfile = await Applicant.findOne({ user: req.user._id });
+    if (!applicantProfile) {
+      return res.status(404).json({ message: 'Applicant profile not found' });
+    }
+
     // Check if already applied
     const existingApplication = await Application.findOne({
-      applicant: req.user._id, // Notice: we should look up applicant _id not user _id. Wait. Req.user._id is the User id.
+      applicant: applicantProfile._id,
       job: req.params.jobId
     });
 
     if (existingApplication) {
       return res.status(400).json({ message: 'You have already applied for this job' });
-    }
-    
-    // Get applicant ID
-    const applicant = await User.findById(req.user._id);
-
-    // Simplification for the example, actual applicant ID from Applicant model needed
-    const { default: Applicant } = await import('../models/Applicant.js');
-    const applicantProfile = await Applicant.findOne({ user: req.user._id });
-
-    if (!applicantProfile) {
-      return res.status(404).json({ message: 'Applicant profile not found' });
     }
 
     const application = new Application({
@@ -91,7 +84,7 @@ export const getApplicationsForJob = async (req, res) => {
 // @desc    Update application status
 // @route   PUT /api/applications/:id/status
 // @access  Private/Admin
-  export const updateApplicationStatus = async (req, res) => {
+export const updateApplicationStatus = async (req, res) => {
   try {
     const { status, remarks, interviewDate, interviewTime, interviewVenue, interviewRequirements, rating } = req.body;
     const application = await Application.findById(req.params.id)
@@ -133,7 +126,7 @@ export const getApplicationsForJob = async (req, res) => {
       type: status === 'Interview' ? 'Interview' : 'Application'
     });
 
-    io.emit(`notification-${application.applicant.user._id}`, notification);
+    io.to(application.applicant.user._id.toString()).emit('new-notification', notification);
 
     // If Selected, move to Faculty DB automatically
     if (status === 'Selected') {

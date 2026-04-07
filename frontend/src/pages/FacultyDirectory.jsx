@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import { toast } from 'sonner';
-import { UserCheck, Shield, Mail, MapPin, Search } from 'lucide-react';
+import { Shield, Mail, Search } from 'lucide-react';
 
 const FacultyDirectory = () => {
   const [faculty, setFaculty] = useState([]);
@@ -11,10 +11,8 @@ const FacultyDirectory = () => {
   useEffect(() => {
     const fetchFaculty = async () => {
       try {
-        const { data } = await api.get('/applications/analytics'); // Temporary placeholder as specific endpoint not yet made
-        // In reality, we'd have GET /api/faculty
-        const res = await api.get('/api/auth/me'); // Just to show directory view
-        setFaculty([{ _id: '1', user: { name: 'Dr. Jane Smith', email: 'jane@college.edu' }, department: 'CS', designation: 'Asst. Professor' }]);
+        const { data } = await api.get('/faculty');
+        setFaculty(data);
       } catch (err) {
         toast.error('Failed to load faculty list');
       } finally {

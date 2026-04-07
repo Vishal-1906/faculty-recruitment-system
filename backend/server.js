@@ -19,8 +19,11 @@ import applicantRoutes from './routes/applicantRoutes.js';
 import jobRoutes from './routes/jobRoutes.js';
 import applicationRoutes from './routes/applicationRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
+import facultyRoutes from './routes/facultyRoutes.js';
 
 dotenv.config();
+
+const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 
 // Ensure uploads directory exists
 const uploadDir = path.join(__dirname, 'uploads');
@@ -32,14 +35,14 @@ const app = express();
 const httpServer = createServer(app);
 const io = new Server(httpServer, {
   cors: {
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: CLIENT_URL,
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
   },
 });
 
 // Middleware
 app.use(express.json());
-app.use(cors());
+app.use(cors({ origin: CLIENT_URL }));
 app.use(helmet());
 app.use(helmet.crossOriginResourcePolicy({ policy: "cross-origin" }));
 app.use(morgan('common'));
@@ -64,8 +67,12 @@ mongoose.connect(MONGO_URI)
 // Socket.io connection
 io.on('connection', (socket) => {
   console.log('A user connected:', socket.id);
-  
-  // Handlers for notifications will be added here
+
+  socket.on('join-user-room', (userId) => {
+    if (userId) {
+      socket.join(userId.toString());
+    }
+  });
   
   socket.on('disconnect', () => {
     console.log('User disconnected:', socket.id);
@@ -86,6 +93,7 @@ app.use('/api/applicants', applicantRoutes);
 app.use('/api/jobs', jobRoutes);
 app.use('/api/applications', applicationRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/faculty', facultyRoutes);
 
 // Error Handling Middleware
 app.use((err, req, res, next) => {
@@ -96,4 +104,3 @@ app.use((err, req, res, next) => {
     stack: process.env.NODE_ENV === 'production' ? null : err.stack,
   });
 });
-

@@ -10,7 +10,11 @@ const NotificationHandler = () => {
     if (user) {
       const socket = io(import.meta.env.VITE_SERVER_URL || 'http://localhost:5000');
 
-      socket.on(`notification-${user._id}`, (notification) => {
+      socket.on('connect', () => {
+        socket.emit('join-user-room', user._id);
+      });
+
+      socket.on('new-notification', (notification) => {
         toast.info(notification.message, {
           description: 'Recruitment System Update',
         });

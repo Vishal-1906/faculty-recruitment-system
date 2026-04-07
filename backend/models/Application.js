@@ -16,5 +16,7 @@ const applicationSchema = new mongoose.Schema({
   interviewRequirements: { type: String }
 }, { timestamps: true });
 
+applicationSchema.index({ applicant: 1, job: 1 }, { unique: true });
+
 const Application = mongoose.model('Application', applicationSchema);
 export default Application;
